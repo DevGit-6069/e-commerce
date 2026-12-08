@@ -1,0 +1,33 @@
+model VehicleType {
+  id          String         @id @default(uuid())
+  name        String         @unique // مثال: "سكوتر"، "موتوسيكل"
+  slug        String         @unique // مثال: "scooter", "motorcycle"
+  image       String?
+  createdAt   DateTime       @default(now())
+
+  models      VehicleModel[]
+}
+
+model VehicleModel {
+  id              String      @id @default(uuid())
+  name            String      // مثال: "Symphony ST 200" أو "Jet X"
+  slug            String      @unique
+  modelYear       Int
+  engineSpecs     String      // مثال: "150cc" أو "200cc"
+  price           Decimal?    @db.Decimal(12, 2)
+  description     String
+  specs           Json?       // أي مواصفات إضافية (سعة التانك، الفرامل، إلخ)
+  images          String[]
+  brochureUrl     String?
+  isFeatured      Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  // الربط بنوع المركبة (سكوتر أو موتوسيكل)
+  vehicleTypeId   String
+  vehicleType     VehicleType @relation(fields: [vehicleTypeId], references: [id])
+
+  // قطع الغيار المتوافقة مع الموديل ده
+  spareParts      SparePart[] @relation("VehicleSpareParts")
+  inquiries       Inquiry[]
+}

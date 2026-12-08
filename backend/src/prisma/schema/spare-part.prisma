@@ -1,0 +1,47 @@
+model Category {
+  id         String      @id @default(uuid())
+  name       String      @unique // مرايات، فلاتر، موتور، فيبر
+  slug       String      @unique
+  image      String?
+  createdAt  DateTime    @default(now())
+
+  spareParts SparePart[]
+}
+
+model SparePart {
+  id          String         @id @default(uuid())
+  name        String
+  slug        String         @unique
+  oemCode     String         @unique
+  description String?
+  price       Decimal        @db.Decimal(10, 2)
+  stock       Int            @default(0)
+  images      String[]
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  categoryId  String
+  category    Category       @relation(fields: [categoryId], references: [id])
+
+  vehicles    VehicleModel[] @relation("VehicleSpareParts")
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
+
+  // القطع اللي لازم تتباع مع القطعة دي (مثال: المراية اليمين تتطلب الشمال)
+  requiredParts   SparePartRequirement[] @relation("PrimaryPart")
+  // القطع اللي بتتطلب القطعة دي
+  requiredByParts SparePartRequirement[] @relation("RequiredPart")
+}
+
+model SparePartRequirement {
+  id              String    @id @default(uuid())
+  primaryPartId   String
+  requiredPartId  String
+  quantity        Int       @default(1) // لو قطعة محتاجة 2 من قطعة تانية مثلاً
+
+  primaryPart     SparePart @relation("PrimaryPart", fields: [primaryPartId], references: [id], onDelete: Cascade)
+  requiredPart    SparePart @relation("RequiredPart", fields: [requiredPartId], references: [id], onDelete: Cascade)
+
+  @@unique([primaryPartId, requiredPartId])
+}

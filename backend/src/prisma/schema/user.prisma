@@ -1,0 +1,20 @@
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  phone         String?
+  password      String
+  role          Role           @default(CUSTOMER)
+  address       String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  cart          Cart?
+  orders        Order[]
+  notifications Notification[]
+}
